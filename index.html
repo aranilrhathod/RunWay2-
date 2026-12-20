@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Runway2</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#f4f4f4;padding-bottom:70px}
+.box{background:#fff;margin:12px;padding:14px;border-radius:10px}
+input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}
+button{background:#1a73e8;color:#fff;border:0;border-radius:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff}
+.nav button{background:#fff;color:#1a73e8;border-radius:0;margin:0}
+.banner{background:#ffe082;text-align:center;padding:14px;border-radius:8px}
+.big{font-size:32px;font-weight:bold}
+.hide{display:none}
+</style></head><body>
+
+<div id="login" class="box">
+<h2>Runway2</h2>
+<input id="em" placeholder="Emil">
+<input id="pw" type="password" placeholder="Password (6+ akshar)">
+<button onclick="signIn()">Login</button>
+<button onclick="signUp()">Naya account banao</button>
+<p id="msg" style="color:red"></p>
+</div>
+
+<div id="app" class="hide">
+<div id="tabWallet">
+<div class="box"><div>Wallet balance</div><div class="big">₹<span id="bal">0</span></div></div>
+<div class="box"><b>Deposit</b>
+<p>Is UPI par paisa bhejo: <b id="upi"></b></p>
+<input id="depAmt" type="number" placeholder="Kitna bheja (₹)">
+<input id="depRef" placeholder="UPI transaction number">
+<button onclick="req('deposit')">Deposit request bhejo</button></div>
+<div class="box"><b>Payout</b>
+<input id="woAmt" type="number" placeholder="Kitna nikalna hai (₹)">
+<input id="woUpi" placeholder="Aapki UPI ID">
+<button onclick="req('payout')">Payout request bhejo</button></div>
+<button onclick="auth.signOut()" style="background:#999">Logout</button>
+</div>
+
+<div id="tabAds" class="hide">
+<div class="box banner">Banner ad yahan dikhega</div>
+<div class="box"><b>Ad dekho, paise kamao</b>
+<p>Ek ad ka inaam: ₹<span id="rw"></span></p>
+<button id="adBtn" onclick="watchAd()">Ad dekho</button></div>
+<div class="box banner">Banner ad yahan dikhega</div>
+</div>
+
+<div id="tabAdmin" class="hide">
+<div class="box"><b>Admin: pending requests</b><div id="list"></div></div>
+</div>
+
+<div class="nav">
+<button onclick="show('Wallet')">Wallet</button>
+<button onclick="show('Ads')">Ads</button>
+<button id="adminBtn" class="hide" onclick="show('Admin')">Admin</button>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const ADMIN_EMAIL="aranilrhathod@gmail.com";
+const MY_UPI="mranil4xx-3@oksbi";
+const AD_INCOME=0.10, USER_SHARE=0.70;
+firebase.initializeApp({
+ apiKey:"AIzaSyD5wAxmQEIJMRFtppUpP4De-DGxoKC112k",
+ authDomain:"runway2-44914.firebaseapp.com",
+ projectId:"runway2-44914",
+ storageBucket:"runway2-44914.firebasestorage.app",
+ messagingSenderId:"428121516576",
+ appId:"1:428121516576:web:0302f30e004c9254b3ea45"});
+const auth=firebase.auth(), db=firebase.firestore();
+let me=null;
+document.getElementById('upi').textContent=MY_UPI;
+document.getElementById('rw').textContent=(AD_INCOME*USER_SHARE).toFixed(2);
+const $=id=>document.getElementById(id);
+function err(e){$('msg').textContent=e.message}
+function signIn(){auth.signInWithEmailAndPassword($('em').value,$('pw').value).catch(err)}
+function signUp(){auth.createUserWithEmailAndPassword($('em').value,$('pw').value).catch(err)}
+auth.onAuthStateChanged(async u=>{
+ me=u;
+ $('login').classList.toggle('hide',!!u);
+ $('app').classList.toggle('hide',!u);
+ if(!u)return;
+ const ref=db.collection('users').doc(u.uid);
+ const s=await ref.get();
+ if(!s.exists) await ref.set({email:u.email,balance:0,adEarned:0});
+ ref.onSnapshot(d=>$('bal').textContent=((d.data().balance||0)+(d.data().adEarned||0)).toFixed(2));
+ if(u.email===ADMIN_EMAIL){$('adminBtn').classList.remove('hide');loadReq()}
+});
+function show(t){['Wallet','Ads','Admin'].forEach(x=>$('tab'+x).classList.toggle('hide',x!==t))}
+async function req(type){
+ const amt=parseFloat($(type==='deposit'?'depAmt':'woAmt').value);
+ if(!amt||amt<=0)return alert('Sahi rakam daalo');
+ const info=$(type==='deposit'?'depRef':'woUpi').value;
+ if(!info)return alert('Details bharo');
+ await db.collection('requests').add({uid:me.uid,email:me.email,type,amount:amt,info,status:'pending',t:Date.now()});
+ alert('Request chali gayi');
+}
+async function watchAd(){
+ $('adBtn').disabled=true;
+ let n=5;
+ const iv=setInterval(async()=>{
+  $('adBtn').textContent='Ad chal raha hai '+n--;
+  if(n<0){clearInterval(iv);
+   await db.collection('users').doc(me.uid).update({adEarned:firebase.firestore.FieldValue.increment(AD_INCOME*USER_SHARE)});
+   $('adBtn').textContent='Ad dekho';$('adBtn').disabled=false;}
+ },1000);
+}
+function loadReq(){
+ db.collection('requests').where('status','==','pending').onSnapshot(s=>{
+  $('list').innerHTML='';
+  s.forEach(d=>{const r=d.data();
+   const div=document.createElement('div');
+   div.innerHTML='<hr>'+r.type+' ₹'+r.amount+'<br>'+r.email+'<br>'+r.info;
+   const b=document.createElement('button');b.textContent='Ho gaya, approve';
+   b.onclick=()=>approve(d.id,r);div.appendChild(b);$('list').appendChild(div);});
+ });
+}
+async function approve(id,r){
+ const us=await db.collection('users').doc(r.uid).get();const ud=us.data();let upd;if(r.type==='deposit'){upd={balance:firebase.firestore.FieldValue.increment(r.amount)}}else{const fb=Math.min(ud.balance||0,r.amount);upd={balance:firebase.firestore.FieldValue.increment(-fb),adEarned:firebase.firestore.FieldValue.increment(-(r.amount-fb))}}
+ await db.collection('users').doc(r.uid).update(upd);
+ await db.collection('requests').doc(id).update({status:'done'});
+}
+</script></body></html>
