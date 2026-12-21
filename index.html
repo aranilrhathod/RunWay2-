@@ -1,93 +1,163 @@
 <!DOCTYPE html>
-<html lang="hi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang='hi'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>Runway2</title>
+<link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@400;500&display=swap' rel='stylesheet'>
 <style>
-body{margin:0;font-family:sans-serif;background:#f4f4f4;padding-bottom:70px}
-.box{background:#fff;margin:12px;padding:14px;border-radius:10px}
-input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}
-button{background:#1a73e8;color:#fff;border:0;border-radius:8px}
-.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff}
-.nav button{background:#fff;color:#1a73e8;border-radius:0;margin:0}
-.banner{background:#ffe082;text-align:center;padding:14px;border-radius:8px}
-.big{font-size:32px;font-weight:bold}
-.hide{display:none}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#ffffff;color:#222;min-height:100vh;padding-bottom:72px}
+.box{background:rgba(255,255,255,.8);margin:12px;padding:16px;border-radius:20px;border:1px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.field{display:flex;align-items:center;background:rgba(255,255,255,.85);border-radius:18px;border:1px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:0 14px;margin:12px 0}
+.field input{border:0;background:transparent;outline:0;flex:1;padding:15px 8px;font-size:16px;font-family:inherit;width:100%;color:inherit}
+.in{width:100%;background:#fff;border-radius:12px;border:1px solid #e5e5e5;margin:6px 0;padding:13px;font-size:16px;font-family:inherit}
+.btn{width:100%;padding:15px;border:0;border-radius:30px;font-size:17px;font-weight:600;font-family:inherit;background:linear-gradient(180deg,#ff9a3c,#f26a00);color:#fff;box-shadow:0 8px 20px rgba(242,106,0,.35);transition:transform .15s;margin:8px 0}
+.btn:active{transform:scale(.97)}
+.ggl{background:#fff;color:#222;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.link{color:#f26a00;font-weight:600;text-align:center;display:block;margin:12px 0;cursor:pointer;font-size:15px}
+.right{text-align:right}
+.logo{width:110px;height:110px;margin:36px auto 12px;border-radius:30px;background:#ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(242,106,0,.3)}
+h1{text-align:center;font-size:34px;margin:14px 0 18px;font-family:Lora,Georgia,serif;font-weight:500}.field{transition:box-shadow .2s}.field:focus-within{box-shadow:0 0 0 2px #ffb877}.wrap>*:nth-child(3){animation-delay:.06s}.wrap>*:nth-child(4){animation-delay:.12s}.wrap>*:nth-child(5){animation-delay:.18s}.wrap>*:nth-child(6){animation-delay:.24s}.wrap>*:nth-child(7){animation-delay:.3s}
+.wrap{padding:0 22px;max-width:480px;margin:auto}
+.or{display:flex;align-items:center;gap:10px;color:#888;margin:14px 0}
+.or i{flex:1;height:1px;background:#ddd}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(255,255,255,.92)}
+.nav button{flex:1;padding:16px;border:0;background:transparent;color:#f26a00;font-weight:600;font-size:15px;font-family:inherit}
+.banner{background:#fff3e8;color:#a65a1e;text-align:center;padding:16px;border-radius:14px;margin:12px}
+.big{font-size:34px;font-weight:500;font-family:Lora,Georgia,serif}
+.hide{display:none!important}
+#load{position:fixed;inset:0;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;z-index:9}
+.spin{width:50px;height:50px;border:5px solid #ffe0c7;border-top-color:#f26a00;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.wrap>*,.tab>*{animation:up .45s ease both}
 </style></head><body>
 
-<div id="login" class="box">
-<h2>Runway2</h2>
-<input id="em" placeholder="Emil">
-<input id="pw" type="password" placeholder="Password (6+ akshar)">
-<button onclick="signIn()">Login</button>
-<button onclick="signUp()">Naya account banao</button>
-<p id="msg" style="color:red"></p>
+<div id='load' class='hide'><div class='spin'></div></div>
+
+<div id='login' class='wrap'>
+<div class='logo'><svg width='72' height='72' viewBox='0 0 64 64'><path d='M22 56 C8 48 10 30 26 24 C32 21 38 16 38 6 C54 16 52 36 40 47 C34 52 28 55 22 56 Z' fill='#f26a00'/><path d='M26 52 C15 44 19 33 30 29 C35 27 38 23 38 16 C47 24 45 37 37 44 C33 48 30 51 26 52 Z' fill='#ff9a3c'/><path d='M30 46 C23 40 27 33 34 31 C37 29 39 27 40 22 C45 29 43 37 37 41 C34 43 32 45 30 46 Z' fill='#ffd2a8'/></svg></div>
+<h1 id='ttl'>Welcome back</h1>
+<div class='field'><span>✉️</span><input id='em' type='email' placeholder='Email'></div>
+<div class='field'><span>🔒</span><input id='pw' type='password' placeholder='Password'><span onclick='eye()'>👁</span></div>
+<div class='link right' id='fg' onclick='forgot()'>Forgot password?</div>
+<button class='btn' id='go' onclick='doLogin()'>Sign in →</button>
+<div class='or'><i></i>OR<i></i></div>
+<button class='btn ggl' onclick='google()'>Continue with Google</button>
+<div class='link' id='sw' onclick='goRegister()'>Create account</div>
+<p id='msg' style='text-align:center;color:#d33'></p></div>
+<div id='register' class='wrap hide'>
+<div class='logo'><svg width='72' height='72' viewBox='0 0 64 64'><path d='M22 56 C8 48 10 30 26 24 C32 21 38 16 38 6 C54 16 52 36 40 47 C34 52 28 55 22 56 Z' fill='#f26a00'/><path d='M26 52 C15 44 19 33 30 29 C35 27 38 23 38 16 C47 24 45 37 37 44 C33 48 30 51 26 52 Z' fill='#ff9a3c'/><path d='M30 46 C23 40 27 33 34 31 C37 29 39 27 40 22 C45 29 43 37 37 41 C34 43 32 45 30 46 Z' fill='#ffd2a8'/></svg></div>
+<h1>Create account</h1>
+<div class='field'><span>👤</span><input id='rn' placeholder='Full name'></div>
+<div class='field'><span>✉️</span><input id='re' type='email' placeholder='Email'></div>
+<div class='field'><span>🔒</span><input id='rp' type='password' placeholder='Password (6+ characters)'></div>
+<div class='field'><span>🔒</span><input id='rp2' type='password' placeholder='Confirm password'></div>
+<button class='btn' onclick='doRegister()'>Register →</button>
+<div class='link' onclick='goLogin()'>Already have an account? Sign in</div>
+<p id='msg2' style='text-align:center;color:#d33'></p>
 </div>
 
-<div id="app" class="hide">
-<div id="tabWallet">
-<div class="box"><div>Wallet balance</div><div class="big">₹<span id="bal">0</span></div></div>
-<div class="box"><b>Deposit</b>
-<p>Is UPI par paisa bhejo: <b id="upi"></b></p>
-<input id="depAmt" type="number" placeholder="Kitna bheja (₹)">
-<input id="depRef" placeholder="UPI transaction number">
-<button onclick="req('deposit')">Deposit request bhejo</button></div>
-<div class="box"><b>Payout</b>
-<input id="woAmt" type="number" placeholder="Kitna nikalna hai (₹)">
-<input id="woUpi" placeholder="Aapki UPI ID">
-<button onclick="req('payout')">Payout request bhejo</button></div>
-<button onclick="auth.signOut()" style="background:#999">Logout</button>
+<div id='app' class='hide'>
+<div id='tabWallet' class='tab'>
+<div class='box'><div>Wallet balance</div><div class='big'>₹<span id='bal'>0</span></div></div>
+<div class='box'><b>Deposit</b>
+<p>Is UPI par paisa bhejo: <b id='upi'></b></p>
+<input class='in' id='depAmt' type='number' placeholder='Kitna bheja (₹)'>
+<input class='in' id='depRef' placeholder='UPI transaction number'>
+<button class='btn' onclick="req('deposit')">Deposit request bhejo</button></div>
+<div class='box'><b>Payout</b>
+<input class='in' id='woAmt' type='number' placeholder='Kitna nikalna hai (₹)'>
+<input class='in' id='woUpi' placeholder='Aapki UPI ID'>
+<button class='btn' onclick="req('payout')">Payout request bhejo</button></div>
+<div style='margin:12px'><button class='btn ggl' onclick='auth.signOut()'>Logout</button></div>
 </div>
 
-<div id="tabAds" class="hide">
-<div class="box banner">Banner ad yahan dikhega</div>
-<div class="box"><b>Ad dekho, paise kamao</b>
-<p>Ek ad ka inaam: ₹<span id="rw"></span></p>
-<button id="adBtn" onclick="watchAd()">Ad dekho</button></div>
-<div class="box banner">Banner ad yahan dikhega</div>
+<div id='tabAds' class='tab hide'>
+<div class='banner'>Banner ad yahan dikhega</div>
+<div class='box'><b>Ad dekho, paise kamao</b>
+<p>Ek ad ka inaam: ₹<span id='rw'></span></p>
+<button class='btn' id='adBtn' onclick='watchAd()'>Ad dekho</button></div>
+<div class='banner'>Banner ad yahan dikhega</div>
 </div>
 
-<div id="tabAdmin" class="hide">
-<div class="box"><b>Admin: pending requests</b><div id="list"></div></div>
+<div id='tabAdmin' class='tab hide'>
+<div class='box'><b>Admin: pending requests</b><div id='list'></div></div>
 </div>
 
-<div class="nav">
+<div class='nav'>
 <button onclick="show('Wallet')">Wallet</button>
 <button onclick="show('Ads')">Ads</button>
-<button id="adminBtn" class="hide" onclick="show('Admin')">Admin</button>
+<button id='adminBtn' class='hide' onclick="show('Admin')">Admin</button>
 </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src='https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js'></script>
+<script src='https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'></script>
+<script src='https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'></script>
 <script>
-const ADMIN_EMAIL="aranilrhathod@gmail.com";
-const MY_UPI="mranil4xx-3@oksbi";
+const ADMIN_EMAIL='aranilrhathod@gmail.com';
+const MY_UPI='mranil4xx-3@oksbi';
 const AD_INCOME=0.10, USER_SHARE=0.70;
 firebase.initializeApp({
- apiKey:"AIzaSyD5wAxmQEIJMRFtppUpP4De-DGxoKC112k",
- authDomain:"runway2-44914.firebaseapp.com",
- projectId:"runway2-44914",
- storageBucket:"runway2-44914.firebasestorage.app",
- messagingSenderId:"428121516576",
- appId:"1:428121516576:web:0302f30e004c9254b3ea45"});
+ apiKey:'AIzaSyD5wAxmQEIJMRFtppUpP4De-DGxoKC112k',
+ authDomain:'runway2-44914.firebaseapp.com',
+ projectId:'runway2-44914',
+ storageBucket:'runway2-44914.firebasestorage.app',
+ messagingSenderId:'428121516576',
+ appId:'1:428121516576:web:0302f30e004c9254b3ea45'});
 const auth=firebase.auth(), db=firebase.firestore();
-let me=null;
-document.getElementById('upi').textContent=MY_UPI;
-document.getElementById('rw').textContent=(AD_INCOME*USER_SHARE).toFixed(2);
+let me=null, mode='login', pendingName='';
 const $=id=>document.getElementById(id);
-function err(e){$('msg').textContent=e.message}
-function signIn(){auth.signInWithEmailAndPassword($('em').value,$('pw').value).catch(err)}
-function signUp(){auth.createUserWithEmailAndPassword($('em').value,$('pw').value).catch(err)}
+$('upi').textContent=MY_UPI;
+$('rw').textContent=(AD_INCOME*USER_SHARE).toFixed(2);
+function msg(t,ok){['msg','msg2'].forEach(i=>{$(i).style.color=ok?'#f26a00':'#d33';$(i).textContent=t})}
+function eye(){const i=$('pw');i.type=i.type==='password'?'text':'password'}
+function goRegister(){msg('');withLoad(async()=>{$('login').classList.add('hide');$('register').classList.remove('hide')})}
+function goLogin(){msg('');withLoad(async()=>{$('register').classList.add('hide');$('login').classList.remove('hide')})}
+function doRegister(){
+ const n=$('rn').value.trim(),e=$('re').value.trim(),p=$('rp').value,p2=$('rp2').value;
+ if(!n||!e||!p)return msg('Saari details bharo');
+ if(p.length<6)return msg('Password kam se kam 6 akshar ka ho');
+ if(p!==p2)return msg('Dono password same nahi hain');
+ msg('');pendingName=n;
+ withLoad(()=>auth.createUserWithEmailAndPassword(e,p));
+}
+function toggleOld(){
+ mode=mode==='login'?'register':'login';
+ $('ttl').textContent=mode==='login'?'Welcome back':'Create account';
+ $('go').textContent=mode==='login'?'Sign in →':'Register →';
+ $('sw').textContent=mode==='login'?'Create account':'Already have an account? Sign in';
+ $('fg').classList.toggle('hide',mode!=='login');
+ msg('');
+}
+function withLoad(f){
+ $('load').classList.remove('hide');
+ setTimeout(async()=>{
+  try{await f()}catch(e){msg(e.message)}
+  $('load').classList.add('hide');
+ },1000);
+}
+function doLogin(){
+ const e=$('em').value.trim(), p=$('pw').value;
+ if(!e||!p)return msg('Email aur password daalo');
+ msg('');
+ withLoad(()=>mode==='login'?auth.signInWithEmailAndPassword(e,p):auth.createUserWithEmailAndPassword(e,p));
+}
+function google(){withLoad(()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()))}
+function forgot(){
+ const e=$('em').value.trim();
+ if(!e)return msg('Pehle upar apna email daalo');
+ withLoad(async()=>{await auth.sendPasswordResetEmail(e);msg('Password badalne ka link aapke email par bheja gaya',true)});
+}
 auth.onAuthStateChanged(async u=>{
  me=u;
- $('login').classList.toggle('hide',!!u);
+ $('login').classList.toggle('hide',!!u);$('register').classList.add('hide');
  $('app').classList.toggle('hide',!u);
  if(!u)return;
  const ref=db.collection('users').doc(u.uid);
  const s=await ref.get();
- if(!s.exists) await ref.set({email:u.email,balance:0,adEarned:0});
- ref.onSnapshot(d=>$('bal').textContent=((d.data().balance||0)+(d.data().adEarned||0)).toFixed(2));
+ if(!s.exists) await ref.set({email:u.email,name:pendingName||u.displayName||'',balance:0,adEarned:0});
+ ref.onSnapshot(d=>{const x=d.data()||{};$('bal').textContent=((x.balance||0)+(x.adEarned||0)).toFixed(2)});
  if(u.email===ADMIN_EMAIL){$('adminBtn').classList.remove('hide');loadReq()}
 });
 function show(t){['Wallet','Ads','Admin'].forEach(x=>$('tab'+x).classList.toggle('hide',x!==t))}
@@ -115,12 +185,15 @@ function loadReq(){
   s.forEach(d=>{const r=d.data();
    const div=document.createElement('div');
    div.innerHTML='<hr>'+r.type+' ₹'+r.amount+'<br>'+r.email+'<br>'+r.info;
-   const b=document.createElement('button');b.textContent='Ho gaya, approve';
+   const b=document.createElement('button');b.className='btn';b.textContent='Ho gaya, approve';
    b.onclick=()=>approve(d.id,r);div.appendChild(b);$('list').appendChild(div);});
  });
 }
 async function approve(id,r){
- const us=await db.collection('users').doc(r.uid).get();const ud=us.data();let upd;if(r.type==='deposit'){upd={balance:firebase.firestore.FieldValue.increment(r.amount)}}else{const fb=Math.min(ud.balance||0,r.amount);upd={balance:firebase.firestore.FieldValue.increment(-fb),adEarned:firebase.firestore.FieldValue.increment(-(r.amount-fb))}}
+ const us=await db.collection('users').doc(r.uid).get();const ud=us.data();
+ let upd;
+ if(r.type==='deposit'){upd={balance:firebase.firestore.FieldValue.increment(r.amount)}}
+ else{const fb=Math.min(ud.balance||0,r.amount);upd={balance:firebase.firestore.FieldValue.increment(-fb),adEarned:firebase.firestore.FieldValue.increment(-(r.amount-fb))}}
  await db.collection('users').doc(r.uid).update(upd);
  await db.collection('requests').doc(id).update({status:'done'});
 }
